@@ -1,0 +1,164 @@
+<?php
+require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/role.php';
+$pdo = getDB();
+
+$page_title = 'Dashboard';
+$active = 'dashboard';
+$nav_depth = 0;
+
+function safeCount(PDO $pdo, string $table): int {
+    try { return (int)$pdo->query("SELECT COUNT(*) FROM `$table`")->fetchColumn(); }
+    catch (Throwable $e) { return 0; }
+}
+
+$stats = [
+  'packages' => safeCount($pdo,'packages'),
+  'customers' => safeCount($pdo,'customers'),
+  'bookings' => safeCount($pdo,'bookings'),
+  'enquiries' => safeCount($pdo,'enquiries'),
+  'invoices' => safeCount($pdo,'invoices'),
+  'equipment' => safeCount($pdo,'equipment')
+];
+
+try {
+  // Use only columns that exist in the current packages table.
+  // Images/details are supplied by the dashboard from the project's assets folders.
+  $packages = $pdo->query("SELECT id,name,price,duration,status,created_at FROM packages WHERE status='active' ORDER BY id DESC LIMIT 6")->fetchAll();
+} catch (Throwable $e) {
+  $packages = [];
+}
+
+require __DIR__ . '/includes/header.php';
+?>
+<style>
+.package-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+.pkg-card{background:#fff;border-radius:10px;overflow:hidden;box-shadow:2px 2px 12px 2px #e3e3ee;display:flex;flex-direction:column}
+.pkg-img{width:100%;height:170px;background:#f0f0fa;overflow:hidden}.pkg-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pkg-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}.pkg-name{font-size:1.1rem;font-weight:bold;color:#494545}
+.pkg-price{color:#1a73e8;font-weight:700;font-size:1.05rem}.pkg-meta{font-size:.85rem;color:#888}.pkg-desc{font-size:.88rem;color:#555;line-height:1.45;flex:1}.package-detail-box{background:#f8f9fd;border:1px solid #eceef5;border-radius:8px;padding:10px 12px;margin-top:2px}.package-detail-title{font-size:.78rem;font-weight:700;color:#494545;margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}
+.pkg-photographer{display:flex;align-items:center;gap:8px;margin-top:4px;padding-top:10px;border-top:1px solid #f0f0f5}
+.pkg-photographer img{width:20px;height:20px;object-fit:contain}.p-name{font-size:.85rem;font-weight:600;color:#494545}.p-tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:#a97300;background:#fff3d6;padding:2px 8px;border-radius:10px;margin-left:auto}
+.pkg-validity{font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:10px;display:inline-block;width:fit-content}.open{color:#1a7f37;background:#e3f9e5}.expired{color:#b02a2a;background:#fde3e3}
+.section-title{font-size:1.2rem;font-weight:bold;color:#494545;margin:8px 0 4px}.section-subtitle{color:#888;font-size:.9rem;margin-bottom:18px}
+.dashboard-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px;margin:20px 0 32px}
+.stat-card{background:#fff;border-radius:12px;padding:18px;box-shadow:2px 2px 12px #e3e3ee}.stat-card .num{font-size:1.7rem;font-weight:800;color:#1a73e8}.stat-card .label{font-size:.82rem;color:#777;margin-top:4px}
+.dashboard-section{margin-top:34px}.table-wrap{overflow:auto;background:#fff;border-radius:12px;box-shadow:2px 2px 12px #e3e3ee}.dash-table{width:100%;border-collapse:collapse;min-width:720px}.dash-table th,.dash-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #eee;font-size:.84rem}.dash-table th{background:#f7f7fb;color:#494545}
+.pill{display:inline-block;padding:4px 9px;border-radius:10px;font-size:.7rem;font-weight:700;background:#eef3ff}.pill.good{background:#e3f9e5;color:#1a7f37}.pill.warn{background:#fff3d6;color:#9a6500}.pill.bad{background:#fde3e3;color:#b02a2a}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.session-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:14px}.session-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:2px 2px 12px #e3e3ee}.session-card img{width:100%;height:155px;object-fit:cover}.session-card div{padding:14px 16px}.session-card h3{margin:0 0 6px;font-size:1rem}.session-card p{margin:0;color:#777;font-size:.84rem;line-height:1.45}
+@media(max-width:850px){.dash-grid{grid-template-columns:1fr}} @media(max-width:480px){.session-types{grid-template-columns:1fr}}
+</style>
+
+<div class="dashboard-hero" style="background:#fff;border-radius:14px;padding:26px 30px;box-shadow:2px 2px 12px #e3e3ee;">
+  <h1 style="margin:0 0 6px;">Dashboard</h1>
+  <p style="margin:0;color:#777;">Complete overview of Light Studios — packages, customers, bookings, finance, enquiries and equipment.</p>
+</div>
+
+<div class="dashboard-stats">
+<?php foreach ([
+ ['packages','Packages'],['customers','Customers'],['bookings','Bookings'],
+ ['enquiries','Enquiries'],['invoices','Invoices'],['equipment','Equipment']
+] as $s): ?>
+  <div class="stat-card"><div class="num"><?= (int)$stats[$s[0]] ?></div><div class="label"><?= htmlspecialchars($s[1]) ?></div></div>
+<?php endforeach; ?>
+</div>
+
+<div class="section-title">Active Photoshoot Packages</div>
+<div class="section-subtitle">View the photoshoot package details, pricing, duration, photographer and package image.</div>
+<div class="package-cards">
+<?php if (!$packages): ?><p style="color:#999;">No packages found.</p><?php endif; ?>
+<?php
+// Match package names to images that already exist in the project.
+// This avoids broken image URLs and does not require an image_url database column.
+function packageImage(string $name, int $index): string {
+  $n = strtolower($name);
+  $maps = [
+    'wedding' => 'assets/images/wedding.jpg',
+    'couple' => 'assets/images/wedding.jpg',
+    'pre wedding' => 'assets/images/wedding.jpg',
+    'family' => 'assets/images/newborn.jpg',
+    'newborn' => 'assets/images/newborn.jpg',
+    'portrait' => 'assets/images/portrait.jpg',
+    'graduation' => 'assets/images/portrait.jpg',
+    'birthday' => 'assets/images/event.jpg',
+    'event' => 'assets/images/event.jpg',
+    'outdoor' => 'assets/slider-images/mountain-field.jpg',
+    'nature' => 'assets/slider-images/forest.jpg',
+    'golden' => 'assets/slider-images/nanu-oya.jpg',
+    'travel' => 'assets/slider2-images/bali.jpg',
+    'cinematic' => 'assets/slider2-images/paris.jpg',
+    'video' => 'assets/slider2-images/paris.jpg',
+    'drone' => 'assets/slider-images/iceberg-light.jpg'
+  ];
+  foreach ($maps as $keyword => $path) {
+    if (strpos($n, $keyword) !== false) return $path;
+  }
+  $fallbacks = [
+    'assets/images/wedding.jpg',
+    'assets/images/portrait.jpg',
+    'assets/images/event.jpg',
+    'assets/images/newborn.jpg',
+    'assets/slider-images/mountain-field.jpg',
+    'assets/slider-images/nanu-oya.jpg'
+  ];
+  return $fallbacks[$index % count($fallbacks)];
+}
+foreach ($packages as $index => $p):
+  $img = packageImage((string)$p['name'], (int)$index);
+  $created = !empty($p['created_at']) ? strtotime($p['created_at']) : false;
+  $until = $created ? strtotime('+30 days',$created) : false;
+  $expired = $until && time()>$until;
+?>
+  <article class="pkg-card">
+    <div class="pkg-img"><img src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($p['name']) ?>"></div>
+    <div class="pkg-body">
+      <div class="pkg-name"><?= htmlspecialchars($p['name']) ?></div>
+      <div class="pkg-price">Rs <?= number_format((float)$p['price'],2) ?></div>
+      <div class="pkg-meta">Duration: <strong><?= htmlspecialchars($p['duration'] ?? 'Not specified') ?></strong></div>
+      <div class="pkg-meta">Status: <span class="pill <?= ($p['status']??'')==='active'?'good':'bad' ?>"><?= htmlspecialchars($p['status'] ?? 'unknown') ?></span></div>
+      <div class="pkg-validity <?= $expired?'expired':'open' ?>"><?= $expired ? 'Listing expired' : 'Available package' ?></div>
+      <div class="package-detail-box">
+        <div class="package-detail-title">Package Details</div>
+        <div class="pkg-desc">Professional photoshoot package with customized session coverage, edited photographs and a dedicated session setup.</div>
+      </div>
+      <div class="pkg-photographer">
+        <img src="assets/Icons/Frame 1.png" alt="">
+        <span class="p-name">Light Studios Photographer</span>
+        <span class="p-tag">Photographer</span>
+      </div>
+    </div>
+  </article>
+<?php endforeach; ?>
+</div>
+
+<div class="dashboard-section">
+  <div class="section-title">Photo Shoot Packages</div>
+  <div class="section-subtitle">Choose a package based on session duration, edited photos, outfits and locations.</div>
+  <div class="table-wrap"><table class="dash-table"><thead><tr><th>Package</th><th>Price</th><th>Duration</th><th>Included</th></tr></thead><tbody>
+    <tr><td>Mini Session</td><td> LKR 5,000</td><td>30 min</td><td>5 edited photos, 1 outfit, 1 location</td></tr>
+    <tr><td>Classic Session</td><td>LKR 10,000</td><td>1 hour</td><td>15 edited photos, 2 outfits, 1 location</td></tr>
+    <tr><td>Premium Session</td><td>LKR 15,000</td><td>1.5 hours</td><td>25 edited photos, 2–3 outfits, 2 locations</td></tr>
+    <tr><td>Luxury Session</td><td>LKR 25,000</td><td>2–3 hours</td><td>40 edited photos, 3 outfits, 2 locations, premium retouching</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="dashboard-section">
+  <div class="section-title">Types of Sessions We Offer</div>
+  <div class="section-subtitle">Select the style of photoshoot that best matches your occasion.</div>
+  <div class="session-types">
+<?php
+$types=[
+ ['wedding.jpg','Couple Photoshoot','Romantic and natural portraits for couples, anniversaries and special moments.'],
+ ['event.jpg','Family Photoshoot','Beautiful group portraits that capture family memories and togetherness.'],
+ ['portrait.jpg','Graduation Photoshoot','Celebrate your achievement with professional graduation portraits.'],
+ ['event.jpg','Birthday Photoshoot','Fun and memorable portraits for birthday celebrations and special events.'],
+ ['assets/slider-images/mountain-field.jpg','Outdoor Photoshoot','Natural-location photography using scenic outdoor backgrounds and creative poses.'],
+ ['assets/slider-images/nanu-oya.jpg','Golden Hour Photoshoot','Warm, soft-light portraits captured around sunrise or sunset for a cinematic look.']
+];
+foreach($types as $t): ?>
+    <article class="session-card"><img src="<?= htmlspecialchars(strpos($t[0], '/') === 0 ? ltrim($t[0], '/') : (strpos($t[0], 'assets/') === 0 ? $t[0] : 'assets/images/' . $t[0])) ?>" alt=""><div><h3><?= htmlspecialchars($t[1]) ?></h3><p><?= htmlspecialchars($t[2]) ?></p></div></article>
+<?php endforeach; ?>
+  </div>
+</div>
+
+<?php require __DIR__ . '/includes/footer.php'; ?>
