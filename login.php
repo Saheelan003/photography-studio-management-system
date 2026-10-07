@@ -44,12 +44,12 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
   <?php if ($error): ?><div class="error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
   <form method="post" autocomplete="off">
     <label for="username">Username</label>
-    <input id="username" name="username" required autofocus>
+    <input id="username" name="username" autocomplete="username" required autofocus>
     <label for="password">Password</label>
-    <input id="password" type="password" name="password" required>
+    <input id="password" type="password" name="password" autocomplete="current-password" required>
     <button type="submit">Login</button>
   </form>
-  <div class="demo">Admin: admin / admin123<br>Viewer: viewer / viewer123</div>
+  <div class="demo">Authorized users only</div>
 </div>
 </body>
 </html>
