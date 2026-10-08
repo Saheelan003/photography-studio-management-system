@@ -52,8 +52,7 @@ require __DIR__ . '/includes/header.php';
     <div class="m-name"><?= htmlspecialchars($m['name']) ?></div>
     <div class="m-desc"><?= htmlspecialchars($m['desc']) ?></div>
     <div class="m-access">
-      <span class="role-badge admin">ADMIN: FULL ACCESS</span>
-      <span class="role-badge viewer">VIEWER: VIEW ONLY</span>
+
     </div>
   </div>
   <?php endforeach; ?>

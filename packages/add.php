@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/role.php';
+require_once __DIR__ . '/../includes/validation.php';
 requireAdmin(); // server-side block, not just UI hiding
 $pdo = getDB();
 
@@ -12,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $duration = trim($_POST['duration'] ?? '');
 
     if ($name === '') $errors[] = 'Package name is required.';
+    elseif (!is_letters_spaces($name)) $errors[] = 'Package name can contain letters and spaces only (no numbers or symbols).';
     if (!is_numeric($price) || $price <= 0) $errors[] = 'Price must be a number greater than 0.';
     if ($duration === '') $errors[] = 'Duration is required.';
 
@@ -38,7 +40,8 @@ require __DIR__ . '/../includes/header.php';
 
   <form method="post">
     <label>Package Name</label>
-    <input type="text" name="name" value="<?= htmlspecialchars($_POST['name'] ?? '') ?>" required>
+    <input type="text" name="name" data-allow="letters" title="Letters and spaces only" value="<?= htmlspecialchars($_POST['name'] ?? '') ?>" required>
+    <small style="color:#888;display:block;margin:-6px 0 10px;">Letters and spaces only.</small>
 
     <label>Price (LKR)</label>
     <input type="number" step="0.01" min="0.01" name="price" value="<?= htmlspecialchars($_POST['price'] ?? '') ?>" required>
@@ -51,4 +54,5 @@ require __DIR__ . '/../includes/header.php';
   </form>
 </div>
 
+<?php require __DIR__ . '/../includes/input_filters.php'; ?>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

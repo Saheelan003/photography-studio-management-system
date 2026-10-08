@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../includes/role.php';
+require_once __DIR__ . '/../../includes/validation.php';
 requireAdmin();
 $pdo = getDB();
 
@@ -23,10 +24,16 @@ $statuses = ['unpaid', 'partial', 'paid'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     header('Content-Type: application/json');
     $status = $_POST['payment_status'] ?? '';
+    $cvv    = $_POST['cvv'] ?? '';   // no trim: spaces are NOT allowed
+    if (!is_digits_only($cvv, 3, 4)) {
+        echo json_encode(['success' => false, 'error' => 'Please enter a valid CVV (numbers 0-9 only, 3 or 4 digits) to update the payment status.']);
+        exit;
+    }
     if (!in_array($status, $statuses)) {
         echo json_encode(['success' => false, 'error' => 'Invalid status']);
         exit;
     }
+    // NOTE: the CVV is only checked for presence/format. It is never saved or logged.
     $stmt = $pdo->prepare("UPDATE invoices SET payment_status = ? WHERE id = ?");
     $stmt->execute([$status, $id]);
     echo json_encode(['success' => true]);
@@ -36,7 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
 // Non-JS fallback (normal form post, no fetch)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status = $_POST['payment_status'] ?? '';
-    if (in_array($status, $statuses)) {
+    $cvv    = $_POST['cvv'] ?? '';   // no trim: spaces are NOT allowed
+    if (!is_digits_only($cvv, 3, 4)) {
+        $cvv_error = 'Please enter a valid CVV (numbers 0-9 only, 3 or 4 digits) to update the payment status.';
+    } elseif (in_array($status, $statuses)) {
         $stmt = $pdo->prepare("UPDATE invoices SET payment_status = ? WHERE id = ?");
         $stmt->execute([$status, $id]);
         header('Location: index.php?msg=' . urlencode('Payment status updated.'));
@@ -104,7 +114,8 @@ require __DIR__ . '/../../includes/header.php';
           </div>
           <div>
             <label>CVV</label>
-            <input type="text" id="inputCvv" maxlength="4" placeholder="•••">
+            <input type="password" id="inputCvv" name="cvv" maxlength="4" inputmode="numeric" pattern="[0-9]{3,4}" title="Numbers 0-9 only, 3 or 4 digits" autocomplete="off" placeholder="•••" required>
+            <div id="cvvError" class="field-error" style="<?= empty($cvv_error) ? 'display:none;' : '' ?>"><?= htmlspecialchars($cvv_error ?? 'CVV is required (3 or 4 digits).') ?></div>
           </div>
         </div>
 
@@ -222,6 +233,8 @@ require __DIR__ . '/../../includes/header.php';
   animation: pop 350ms ease;
 }
 @keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.field-error { color: #d62828; font-size: 0.78rem; margin-top: 4px; font-weight: 600; }
+input.input-invalid { border-color: #d62828 !important; outline-color: #d62828; }
 </style>
 
 <script>
@@ -252,6 +265,16 @@ require __DIR__ . '/../../includes/header.php';
     ccExpiry.textContent = v || 'MM/YY';
   });
 
+  const cvvInput = document.getElementById('inputCvv');
+  const cvvError = document.getElementById('cvvError');
+  cvvInput.addEventListener('input', () => {
+    cvvInput.value = cvvInput.value.replace(/\D/g, '').slice(0, 4);
+    if (/^\d{3,4}$/.test(cvvInput.value)) {
+      cvvError.style.display = 'none';
+      cvvInput.classList.remove('input-invalid');
+    }
+  });
+
   const form = document.getElementById('payForm');
   const stepForm = document.getElementById('stepForm');
   const stepProcessing = document.getElementById('stepProcessing');
@@ -260,12 +283,22 @@ require __DIR__ . '/../../includes/header.php';
   form.addEventListener('submit', function (e) {
     e.preventDefault();
 
+    // CVV is mandatory - no CVV, no status update
+    if (!/^\d{3,4}$/.test(cvvInput.value)) {
+      cvvError.textContent = 'CVV is required (3 or 4 digits) to update the payment status.';
+      cvvError.style.display = 'block';
+      cvvInput.classList.add('input-invalid');
+      cvvInput.focus();
+      return;
+    }
+
     stepForm.style.display = 'none';
     stepProcessing.style.display = 'block';
 
     const status = document.getElementById('inputStatus').value;
     const body = new URLSearchParams();
     body.set('payment_status', status);
+    body.set('cvv', cvvInput.value);
     body.set('ajax', '1');
 
     fetch(window.location.href, {

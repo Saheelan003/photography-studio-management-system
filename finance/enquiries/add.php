@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../includes/role.php';
+require_once __DIR__ . '/../../includes/validation.php';
 requireAdmin();
 $pdo = getDB();
 
@@ -22,7 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $message = trim($_POST['message'] ?? '');
 
     if ($name === '') $errors[] = 'Customer name is required.';
+    elseif (!is_letters_spaces($name)) $errors[] = 'Customer name can contain letters and spaces only (no numbers or symbols).';
     if ($phone === '') $errors[] = 'Phone is required.';
+    elseif (!is_digits_only($phone)) $errors[] = 'Phone can contain numbers 0-9 only.';
 
     if (empty($errors)) {
         $token = generateToken($pdo);
@@ -49,10 +52,10 @@ require __DIR__ . '/../../includes/header.php';
 
   <form method="post">
     <label>Customer Name</label>
-    <input type="text" name="customer_name" value="<?= htmlspecialchars($_POST['customer_name'] ?? '') ?>" required>
+    <input type="text" name="customer_name" data-allow="letters" title="Letters and spaces only" value="<?= htmlspecialchars($_POST['customer_name'] ?? '') ?>" required>
 
     <label>Phone</label>
-    <input type="text" name="phone" value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>" required>
+    <input type="text" name="phone" data-allow="digits" inputmode="numeric" title="Numbers 0-9 only" value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>" required>
 
     <label>Email</label>
     <input type="email" name="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
@@ -65,4 +68,5 @@ require __DIR__ . '/../../includes/header.php';
   </form>
 </div>
 
+<?php require __DIR__ . '/../../includes/input_filters.php'; ?>
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

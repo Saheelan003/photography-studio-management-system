@@ -35,6 +35,8 @@ require __DIR__ . '/../../includes/header.php';
   <a href="print_report.php" target="_blank" class="btn btn-secondary">🖨 Print Report</a>
 </div>
 
+<?php $search_placeholder = 'Search invoices by number, customer, package, status...'; require __DIR__ . '/../../includes/search.php'; ?>
+
 <?php if (!isAdmin()): ?>
   <div class="viewer-note">You are viewing as <b>Viewer</b>. Editing is restricted to Admin accounts.</div>
 <?php endif; ?>
@@ -78,9 +80,10 @@ require __DIR__ . '/../../includes/header.php';
       <td><b>LKR <?= number_format($i['total'],2) ?></b></td>
       <td><span class="status-pill status-<?= $i['payment_status'] ?>"><?= $i['payment_status'] ?></span></td>
       <?php if (isAdmin()): ?>
-      <td class="actions-cell"><div class="actions-inner" style="grid-template-columns: 100px 150px;">
+      <td class="actions-cell"><div class="actions-inner" style="grid-template-columns: 100px 150px 90px;">
         <a class="btn btn-secondary" href="apply_discount.php?id=<?= $i['id'] ?>">Discount</a>
         <a class="btn btn-warning" href="update_payment.php?id=<?= $i['id'] ?>">Payment Status</a>
+        <a class="btn btn-danger" href="delete.php?id=<?= $i['id'] ?>" onclick="return confirm('Delete this invoice? This action cannot be undone.')">Delete</a>
       </div></td>
       <?php endif; ?>
     </tr>

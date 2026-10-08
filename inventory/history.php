@@ -21,6 +21,8 @@ require __DIR__ . '/../includes/header.php';
 
 <h1>Equipment Allocation History</h1>
 
+<?php $search_placeholder = 'Search history by equipment, customer, date, status...'; require __DIR__ . '/../includes/search.php'; ?>
+
 <div class="card-box">
   <table>
     <tr>

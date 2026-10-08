@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/role.php';
+require_once __DIR__ . '/../includes/validation.php';
 requireAdmin();
 $pdo = getDB();
 
@@ -20,7 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $image_name = $customer['reference_image'];
 
     if ($name === '') $errors[] = 'Name is required.';
+    elseif ($name !== $customer['name'] && !is_letters_spaces($name)) $errors[] = 'Name can contain letters and spaces only (no numbers or symbols).';
     if ($phone === '') $errors[] = 'Phone is required.';
+    elseif ($phone !== $customer['phone'] && !is_digits_only($phone)) $errors[] = 'Phone can contain numbers 0-9 only.';
 
     if (!empty($_FILES['reference_image']['name'])) {
         $allowed = ['jpg','jpeg','png','gif','webp'];
