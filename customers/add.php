@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/role.php';
+require_once __DIR__ . '/../includes/validation.php';
 requireAdmin();
 $pdo = getDB();
 
@@ -14,7 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $image_name = null;
 
     if ($name === '') $errors[] = 'Name is required.';
+    elseif (!is_letters_spaces($name)) $errors[] = 'Name can contain letters and spaces only (no numbers or symbols).';
     if ($phone === '') $errors[] = 'Phone is required.';
+    elseif (!is_digits_only($phone)) $errors[] = 'Phone can contain numbers 0-9 only.';
 
     if (!empty($_FILES['reference_image']['name'])) {
         $allowed = ['jpg','jpeg','png','gif','webp'];
@@ -54,10 +57,10 @@ require __DIR__ . '/../includes/header.php';
 
   <form method="post" enctype="multipart/form-data">
     <label>Full Name</label>
-    <input type="text" name="name" value="<?= htmlspecialchars($_POST['name'] ?? '') ?>" required>
+    <input type="text" name="name" data-allow="letters" title="Letters and spaces only" value="<?= htmlspecialchars($_POST['name'] ?? '') ?>" required>
 
     <label>Phone</label>
-    <input type="text" name="phone" value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>" required>
+    <input type="text" name="phone" data-allow="digits" inputmode="numeric" title="Numbers 0-9 only" value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>" required>
 
     <label>Email</label>
     <input type="email" name="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
@@ -73,4 +76,5 @@ require __DIR__ . '/../includes/header.php';
   </form>
 </div>
 
+<?php require __DIR__ . '/../includes/input_filters.php'; ?>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

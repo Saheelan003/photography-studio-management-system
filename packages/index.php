@@ -22,6 +22,8 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </div>
 
+<?php $search_placeholder = 'Search packages by name, price, duration, status...'; require __DIR__ . '/../includes/search.php'; ?>
+
 <?php if (!isAdmin()): ?>
   <div class="viewer-note">You are viewing as <b>Viewer</b>. Editing is restricted to Admin accounts.</div>
 <?php endif; ?>

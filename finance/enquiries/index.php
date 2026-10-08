@@ -19,6 +19,8 @@ require __DIR__ . '/../../includes/header.php';
   <?php endif; ?>
 </div>
 
+<?php $search_placeholder = 'Search enquiries by token, customer, contact, message, status...'; require __DIR__ . '/../../includes/search.php'; ?>
+
 <?php if (!isAdmin()): ?>
   <div class="viewer-note">You are viewing as <b>Viewer</b>. Editing is restricted to Admin accounts.</div>
 <?php endif; ?>

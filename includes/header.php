@@ -18,14 +18,9 @@ $root = str_repeat('../', $depth);
 <body>
 
 <header class="admin-header">
-  <div>
-    <div class="brand-wrap"><img class="company-logo" src="<?= $root ?>assets/Icons/Frame 1.png" alt="Light Studios logo"><div class="brand">light studios</div></div>
-    <div style="font-size:0.8rem;color:#888;margin-top:2px;">Admin Backend</div>
-  </div>
-  <div class="role-switch">
-    <span class="role-badge <?= currentRole() ?>"><?= strtoupper(currentRole()) ?></span>
-    <span style="font-size:.85rem;color:#666;"><?= htmlspecialchars(currentUsername()) ?></span>
-    <a href="<?= $root ?>logout.php" style="margin-left:10px;">Logout</a>
+  <div class="brand-wrap">
+    <img class="company-logo" src="<?= $root ?>assets/Icons/Frame 1.png" alt="Light Studios logo">
+    <div class="brand">light studios</div>
   </div>
 </header>
 
@@ -33,7 +28,7 @@ $root = str_repeat('../', $depth);
   <div class="sidebar">
     <a href="<?= $root ?>index.php" class="<?= $active==='explore' ? 'active' : '' ?>">Explore</a>
     <a href="<?= $root ?>dashboard.php" class="<?= $active==='dashboard' ? 'active' : '' ?>">Dashboard</a>
-    <a href="<?= $root ?>profile.html" class="<?= $active==='profile' ? 'active' : '' ?>">My Profile</a>
+    <a href="<?= $root ?>profile.php" class="<?= $active==='profile' ? 'active' : '' ?>">My Profile</a>
 
     <div class="group-title">Packages</div>
     <a href="<?= $root ?>packages/index.php" class="<?= $active==='packages' ? 'active' : '' ?>">Photoshoot Packages</a>

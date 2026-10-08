@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/role.php';
+require_once __DIR__ . '/../includes/validation.php';
 requireAdmin();
 $pdo = getDB();
 
@@ -18,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $duration = trim($_POST['duration'] ?? '');
 
     if ($name === '') $errors[] = 'Package name is required.';
+    elseif ($name !== $package['name'] && !is_letters_spaces($name)) $errors[] = 'Package name can contain letters and spaces only (no numbers or symbols).';
     if (!is_numeric($price) || $price <= 0) $errors[] = 'Price must be a number greater than 0.';
     if ($duration === '') $errors[] = 'Duration is required.';
 

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/includes/role.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,16 +9,17 @@
   <style>
     body { min-height: 100vh; }
     .profile-topbar {
-      height: 78px;
+      min-height: 78px;
       display: flex;
       align-items: center;
-      padding: 0 42px;
+      padding: 10px 42px;
       background: #f5f5fa;
     }
-    .profile-brand-wrap { display:flex; align-items:center; gap:12px; }
+    .profile-brand-wrap { display:flex; flex-direction:column; align-items:center; gap:4px; }
     .profile-company-logo { width:48px; height:48px; object-fit:contain; border-radius:50%; }
     .profile-brand {
-      font-size: 1.65rem;
+      font-size: 1.3rem;
+      line-height: 1;
       font-weight: 700;
       letter-spacing: .4px;
       text-transform: lowercase;
@@ -118,9 +120,23 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       margin-top: 4px;
+      flex-wrap: wrap;
     }
+    .profile-nav-btn {
+      display: inline-block;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 11px 24px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .back-profile-btn { background: #eef1f7; color: #333; }
+    .back-profile-btn:hover { background: #e1e5ed; }
+    .logout-profile-btn { background: #dc3545; color: #fff; }
+    .logout-profile-btn:hover { background: #b02a37; }
     .save-profile-btn {
       border: 0;
       border-radius: 8px;
@@ -194,6 +210,8 @@
 
         <div class="profile-actions">
           <button type="submit" class="save-profile-btn">Save Profile</button>
+          <a href="dashboard.php" class="profile-nav-btn back-profile-btn">← Back</a>
+          <a href="logout.php" class="profile-nav-btn logout-profile-btn" onclick="return confirm('Are you sure you want to logout?')">Logout</a>
           <span id="save-status">Saved &#10003;</span>
         </div>
       </form>

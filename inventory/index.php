@@ -22,6 +22,8 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </div>
 
+<?php $search_placeholder = 'Search equipment by name, type, status...'; require __DIR__ . '/../includes/search.php'; ?>
+
 <?php if (!isAdmin()): ?>
   <div class="viewer-note">You are viewing as <b>Viewer</b>. Editing is restricted to Admin accounts.</div>
 <?php endif; ?>
@@ -42,7 +44,7 @@ require __DIR__ . '/../includes/header.php';
       <td><?= ucfirst($eq['type']) ?></td>
       <td><span class="status-pill status-<?= $eq['status'] ?>"><?= $eq['status'] ?></span></td>
       <?php if (isAdmin()): ?>
-      <td class="actions-cell"><div class="actions-inner" style="grid-template-columns: 180px 110px;">
+      <td class="actions-cell"><div class="actions-inner" style="grid-template-columns: 180px 110px 90px;">
         <?php if ($eq['status'] === 'available'): ?>
           <a class="btn btn-secondary" href="assign.php?id=<?= $eq['id'] ?>">Assign to Booking</a>
         <?php elseif ($eq['status'] === 'assigned'): ?>
@@ -51,6 +53,7 @@ require __DIR__ . '/../includes/header.php';
           <span></span>
         <?php endif; ?>
         <a class="btn btn-warning" href="update_status.php?id=<?= $eq['id'] ?>">Set Status</a>
+        <a class="btn btn-danger" href="delete.php?id=<?= $eq['id'] ?>" onclick="return confirm('Delete this equipment? This action cannot be undone.')">Delete</a>
       </div></td>
       <?php endif; ?>
     </tr>
