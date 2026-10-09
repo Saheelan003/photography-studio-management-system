@@ -35,14 +35,22 @@ require __DIR__ . '/../includes/header.php';
 <div class="card-box">
   <table>
     <tr>
-      <th>Name</th><th>Type</th><th>Status</th>
+      <th>Name</th>
+<th>Type</th>
+<th>Quantity</th>
+<th>Status</th>
       <?php if (isAdmin()): ?><th>Actions</th><?php endif; ?>
     </tr>
     <?php foreach ($equipment as $eq): ?>
     <tr>
       <td><?= htmlspecialchars($eq['name']) ?></td>
-      <td><?= ucfirst($eq['type']) ?></td>
-      <td><span class="status-pill status-<?= $eq['status'] ?>"><?= $eq['status'] ?></span></td>
+<td><?= ucfirst($eq['type']) ?></td>
+<td><?= (int)($eq['quantity'] ?? 1) ?></td>
+<td>
+  <span class="status-pill status-<?= htmlspecialchars($eq['status']) ?>">
+    <?= htmlspecialchars($eq['status']) ?>
+  </span>
+</td>
       <?php if (isAdmin()): ?>
       <td class="actions-cell"><div class="actions-inner" style="grid-template-columns: 180px 110px 90px;">
         <?php if ($eq['status'] === 'available'): ?>
