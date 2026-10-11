@@ -195,13 +195,28 @@ require __DIR__ . '/includes/header.php';
 <?php endforeach; ?>
 </div>
 
-<div class="section-title">Monthly Income — <?= h($monthLabel) ?></div>
-<div class="section-subtitle">Income is counted from paid invoices for shoots booked in the selected month. Unpaid and not-yet-invoiced amounts remain pending.</div>
+
 <div class="month-summary">
-  <div class="summary-card income"><div class="small">Income received</div><div class="big"><?= money($summary['income']) ?></div></div>
-  <div class="summary-card"><div class="small">Pending income</div><div class="big"><?= money($summary['pending_income']) ?></div></div>
-  <div class="summary-card"><div class="small">Completed shoots</div><div class="big"><?= (int)$summary['completed'] ?></div></div>
-  <div class="summary-card"><div class="small">Pending shoots</div><div class="big"><?= (int)$summary['pending'] ?></div></div>
+  <div class="summary-card income">
+    <div class="small">Income received</div>
+    <div class="big"><?= money($summary['income']) ?></div>
+  </div>
+  <div class="summary-card">
+    <div class="small">Pending income</div>
+    <div class="big"><?= money($summary['pending_income']) ?></div>
+  </div>
+  <div class="summary-card">
+    <div class="small">Completed shoots</div>
+    <div class="big"><?= (int)$summary['completed'] ?></div>
+  </div>
+  <div class="summary-card">
+    <div class="small">Pending shoots</div>
+    <div class="big"><?= (int)$summary['pending'] ?></div>
+  </div>
+  <div class="summary-card">
+    <div class="small">Cancelled shoots</div>
+    <div class="big"><?= (int)$summary['cancelled'] ?></div>
+  </div>
 </div>
 
 <?php
